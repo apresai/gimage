@@ -13,7 +13,7 @@ func TestEncryptDecrypt(t *testing.T) {
 		key       string
 	}{
 		{"Simple text", "hello world", "secret-key"},
-		{"API key", "gimage_k3y_abc123xyz789", "encryption-key"},
+		{"API key", "gimage_k3y_abc123xyz789", "encryption-key"}, // betterleaks:allow
 		{"Empty string", "", "key"},
 		{"Long text", "this is a very long string that should still be encrypted and decrypted correctly", "my-secret-key"},
 	}
@@ -54,7 +54,7 @@ func TestMaskAPIKey(t *testing.T) {
 		key      string
 		expected string
 	}{
-		{"Standard API key", "gimage_k3y_abc123xyz789", "gimage_k3y_a***z789"},
+		{"Standard API key", "gimage_k3y_abc123xyz789", "gimage_k3y_a***z789"}, // betterleaks:allow
 		{"Short key", "short", "***"},
 		{"Exactly 17 chars", "12345678901234567", "123456789012***4567"},
 	}
