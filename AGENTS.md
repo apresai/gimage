@@ -455,34 +455,30 @@ This file contains SENSITIVE API KEYS stored in PLAINTEXT.
 
 ### Git Security Hooks
 
-**NEVER bypass git-secrets or other security hooks.**
+**NEVER bypass Betterleaks or other security hooks.**
 
 **Forbidden practices**:
-- `--no-verify` flag on git commit
-- `SKIP=git-secrets` environment variable
-- Disabling pre-commit hooks to "work around" issues
+- `--no-verify` or `-n` flag on git commit
+- Changing `core.hooksPath`, setting `hooks.betterleaks=false`, or setting `HUSKY=0`
+- Disabling pre-commit or pre-push hooks to "work around" issues
 
-**When git-secrets fails**:
-1. **Audit the error** - Determine if it's a real secret or a false positive
+**When Betterleaks fails**:
+1. **Audit the finding**: determine whether it is a real secret or a false positive.
 2. **Fix the root cause**:
-   - If real secret: Remove the secret from the code immediately
-   - If invalid regex pattern: Fix the pattern in `.git/config` or run `git config --unset`
-   - If false positive: Add to allowed patterns with `git secrets --add --allowed 'pattern'`
-3. **Never bypass** - The hook exists to protect against credential leaks
+   - If real secret: remove the secret from the code immediately and rotate if already exposed.
+   - If false positive on a synthetic test fixture: add an inline `// betterleaks:allow` comment on the fixture line, or record its SHA-256 value fingerprint in `.betterleaksignore`.
+3. **Never bypass**: the global hook (`~/.config/git/hooks`) exists to protect against credential leaks.
 
-**Fixing broken git-secrets patterns**:
+**Useful Betterleaks commands**:
 ```bash
-# List current patterns
-git secrets --list
+# Scan the working tree with the global config
+betterleaks fs . --config ~/.config/betterleaks/config.toml --redact --no-banner
 
-# Remove a broken pattern
-git config --local --unset secrets.patterns 'broken-pattern'
+# Validate the Betterleaks config
+betterleaks config check --config ~/.config/betterleaks/config.toml
 
-# Add a properly escaped pattern
-git secrets --add 'AKIA[0-9A-Z]{16}'
-
-# Add an allowed pattern for examples
-git secrets --add --allowed 'your-api-key-here'
+# Generate a value fingerprint for .betterleaksignore
+printf '%s' 'synthetic-fixture-value' | betterleaks fingerprint
 ```
 
 **Why this matters**: A single leaked API key can result in:
